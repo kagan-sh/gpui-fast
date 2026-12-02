@@ -12,7 +12,7 @@
 [package]
 edition = "2024"
 name = "gpui-fast-web"
-version = "0.1.17"
+version = "0.1.20"
 authors = ["Longbridge"]
 build = false
 include = [
@@ -32,7 +32,7 @@ autotests = false
 autobenches = false
 description = "gpui_web: GPUI with gpui-fast rendering and layout optimizations"
 homepage = "https://github.com/longbridge/gpui-fast"
-documentation = "https://docs.rs/gpui-fast-web/0.1.17/gpui_web/"
+documentation = "https://docs.rs/gpui-fast-web/0.1.20/gpui_web/"
 readme = "README.md"
 license = "Apache-2.0"
 repository = "https://github.com/longbridge/gpui-fast"
@@ -73,16 +73,16 @@ version = "0.1.7"
 version = "0.3.34"
 
 [target.'cfg(target_family = "wasm")'.dependencies.gpui]
-version = "^0.1.17"
+version = "^0.1.20"
 default-features = false
 package = "gpui-fast"
 
 [target.'cfg(target_family = "wasm")'.dependencies.gpui_wgpu]
-version = "^0.1.17"
+version = "^0.1.20"
 package = "gpui-fast-wgpu"
 
 [target.'cfg(target_family = "wasm")'.dependencies.http_client]
-version = "=0.3.12"
+version = "=0.3.15"
 package = "gpui-pre-http-client"
 
 [target.'cfg(target_family = "wasm")'.dependencies.js-sys]
@@ -101,8 +101,8 @@ features = ["nightly"]
 version = "0.6"
 
 [target.'cfg(target_family = "wasm")'.dependencies.scheduler]
-version = "=0.3.12"
-package = "gpui-pre-scheduler"
+version = "^0.1.20"
+package = "gpui-fast-scheduler"
 
 [target.'cfg(target_family = "wasm")'.dependencies.smallvec]
 version = "1.6"
