@@ -1,3 +1,4 @@
+// Modified by Longbridge for gpui-fast.
 //! Implements `#[derive_inspector_reflection]` macro to provide runtime access to trait methods
 //! that have the shape `fn method(self) -> Self`. This code was generated using Zed Agent with Claude Opus 4.
 
@@ -166,7 +167,7 @@ fn extract_doc_comment(attrs: &[Attribute]) -> Option<String> {
             && let Lit::Str(lit_str) = &expr_lit.lit
         {
             let line = lit_str.value();
-            let line = line.trim_prefix(' ');
+            let line = line.strip_prefix(' ').unwrap_or(&line);
             doc_lines.push(line.to_string());
         }
     }

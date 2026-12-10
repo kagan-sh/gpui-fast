@@ -487,6 +487,8 @@ impl LinuxPlatform {
         } else {
             match mode {
                 WindowingRequest::Headless => {
+                    #[cfg(any(feature = "wayland", feature = "x11"))]
+                    gpui_wgpu::release_gpu_context();
                     self.replace_connection(DisplayConnection::Headless(HeadlessConnection::new()));
                     Ok(())
                 }
@@ -1689,7 +1691,8 @@ pub(super) fn compositor_gpu_hint_from_dev_t(dev: u64) -> Option<gpui_wgpu::Comp
 
     fn read_sysfs_hex_id(path: &str) -> Option<u32> {
         let content = std::fs::read_to_string(path).ok()?;
-        let trimmed = content.trim().trim_prefix("0x");
+        let trimmed = content.trim();
+        let trimmed = trimmed.strip_prefix("0x").unwrap_or(trimmed);
         u32::from_str_radix(trimmed, 16).ok()
     }
 
@@ -2109,6 +2112,7 @@ mod display_mode_tests {
                         .update(|cx| {
                             cx.open_window(WindowOptions::default(), |_, cx| cx.new(|_| Blank))
                         })
+                        .await
                         .expect("headless mode opens headless windows");
                     let attach = cx.update(|cx| {
                         cx.request_windowing(WindowingRequest::Windowed(

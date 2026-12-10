@@ -1,5 +1,6 @@
 // Modified by Longbridge for gpui-fast.
-use std::{collections::HashMap, rc::Rc};
+use gpui_util::collections::FxHashMap;
+use std::rc::Rc;
 
 use gpui::{
     Capslock, ClipboardEntry, ClipboardItem, ClipboardString, DispatchEventResult, GestureTuning,
@@ -95,7 +96,7 @@ pub(crate) struct ClickState {
 #[derive(Default)]
 pub(crate) struct TouchIds {
     next: u64,
-    active: HashMap<i32, TouchId>,
+    active: FxHashMap<i32, TouchId>,
 }
 
 impl TouchIds {
