@@ -7,7 +7,7 @@ use std::{
     collections::VecDeque,
     ffi::OsString,
     marker::PhantomData,
-    mem::{self, DropGuard},
+    mem,
     ops::{Deref, DerefMut},
     path::{Path, PathBuf},
     rc::{Rc, Weak},
@@ -3930,6 +3930,48 @@ impl HttpClient for NullHttpClient {
 
     fn proxy(&self) -> Option<&Url> {
         None
+    }
+}
+
+/// `std::mem::DropGuard`, which is unstable Rust; it calls its function with the
+/// value once, when it drops. The fields below are the whole of what this crate uses.
+struct DropGuard<T, F: FnMut(T)> {
+    value: Option<T>,
+    on_drop: F,
+}
+
+impl<T, F: FnMut(T)> DropGuard<T, F> {
+    fn new(value: T, on_drop: F) -> Self {
+        Self {
+            value: Some(value),
+            on_drop,
+        }
+    }
+}
+
+impl<T, F: FnMut(T)> std::ops::Deref for DropGuard<T, F> {
+    type Target = T;
+
+    fn deref(&self) -> &T {
+        self.value
+            .as_ref()
+            .expect("the guard holds its value until it drops")
+    }
+}
+
+impl<T, F: FnMut(T)> std::ops::DerefMut for DropGuard<T, F> {
+    fn deref_mut(&mut self) -> &mut T {
+        self.value
+            .as_mut()
+            .expect("the guard holds its value until it drops")
+    }
+}
+
+impl<T, F: FnMut(T)> Drop for DropGuard<T, F> {
+    fn drop(&mut self) {
+        if let Some(value) = self.value.take() {
+            (self.on_drop)(value);
+        }
     }
 }
 
