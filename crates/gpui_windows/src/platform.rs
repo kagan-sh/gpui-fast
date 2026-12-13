@@ -426,7 +426,7 @@ impl WindowsPlatform {
         let fast_recovered = crate::fast::frame_schedule::WatchedDevice::clone(&fast_device);
         let device_monitor = graphics.device_monitor(move |recovered| {
             crate::fast::frame_schedule::WatchedDevice::recovered(&fast_recovered, recovered);
-            #[cfg(test)]
+            #[cfg(all(test, feature = "native-tests"))]
             crate::fast::native_tests::recovery_started();
             // The UI thread must finish installing this borrowed snapshot before the
             // monitor resumes. Posting the pointer instead would outlive the borrow.
@@ -438,7 +438,7 @@ impl WindowsPlatform {
                     Some(LPARAM(std::ptr::from_ref(recovered) as isize)),
                 );
             }
-            #[cfg(test)]
+            #[cfg(all(test, feature = "native-tests"))]
             crate::fast::native_tests::recovery_locked();
             std::thread::sleep(std::time::Duration::from_millis(200));
             unsafe {
@@ -449,7 +449,7 @@ impl WindowsPlatform {
                     None,
                 );
             }
-            #[cfg(test)]
+            #[cfg(all(test, feature = "native-tests"))]
             crate::fast::native_tests::recovery_finished();
         });
         *self.inner.state.graphics.borrow_mut() = Some(graphics);
