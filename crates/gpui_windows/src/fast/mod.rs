@@ -17,7 +17,6 @@ pub(crate) mod drop_target_helper;
 pub(crate) mod font_fallback;
 pub(crate) mod frame_schedule;
 pub(crate) mod initial_placement;
-pub(crate) mod layers;
 #[cfg(all(test, feature = "native-tests"))]
 pub(crate) mod native_tests;
 pub(crate) mod pointer_exit;
