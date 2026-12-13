@@ -8,7 +8,7 @@ pub fn embed_resource_unless_host_provides_it() {
     let rc_file = resource_dir.join("gpui.rc");
     println!("cargo:rerun-if-changed={}", manifest.display());
     println!("cargo:rerun-if-changed={}", rc_file.display());
-    embed_resource::compile_for_everything(rc_file, embed_resource::ParamsIncludeDirs([resource_dir]))
+    embed_resource::compile(rc_file, embed_resource::ParamsIncludeDirs([resource_dir]))
         .manifest_required()
         .unwrap();
 }

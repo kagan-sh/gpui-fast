@@ -14,7 +14,7 @@ edition = "2024"
 name = "gpui-fast-windows"
 version = "0.1.22"
 authors = ["Longbridge"]
-build = false
+build = "build.rs"
 include = [
     "/src/**",
     "/resources/**",
@@ -233,6 +233,9 @@ version = "0.3"
 
 [target.'cfg(target_os = "windows")'.dependencies.windows-registry]
 version = "0.6.0"
+
+[build-dependencies.embed-resource]
+version = "3.0"
 
 [lints.rust.unexpected_cfgs]
 level = "allow"
