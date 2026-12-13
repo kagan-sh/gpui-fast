@@ -9,6 +9,7 @@
 
 pub(crate) mod app_borrow;
 pub(crate) mod backdrop;
+pub(crate) mod caption_buttons;
 pub(crate) mod class_names;
 pub(crate) mod composition;
 pub(crate) mod device_recovery;
@@ -20,6 +21,7 @@ pub(crate) mod initial_placement;
 pub(crate) mod layers;
 #[cfg(all(test, feature = "native-tests"))]
 pub(crate) mod native_tests;
+pub(crate) mod page_wheel;
 pub(crate) mod pointer_exit;
 pub(crate) mod popup_host;
 pub(crate) mod synthetic_italic;
