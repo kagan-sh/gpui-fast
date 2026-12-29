@@ -1,5 +1,5 @@
 // Modified by Longbridge for gpui-fast.
-// Modified for gpui-fast releases: bundle cbindgen inputs inside this package.
+// Modified for gpui-fast releases: use pre-generated scene.h instead of running cbindgen.
 #![allow(clippy::disallowed_methods, reason = "build scripts are exempt")]
 
 #[path = "src/fast/rounded_clip_shader.rs"]
@@ -19,10 +19,8 @@ mod apple_build {
         path::{Path, PathBuf},
     };
 
-    use cbindgen::Config;
-
     pub fn run() {
-        let header_path = generate_shader_bindings();
+        let header_path = shader_bindings_header();
 
         #[cfg(feature = "runtime_shaders")]
         emit_stitched_shaders(&header_path);
@@ -30,84 +28,9 @@ mod apple_build {
         compile_metal_shaders(&header_path);
     }
 
-    fn generate_shader_bindings() -> PathBuf {
-        let output_path = PathBuf::from(env::var("OUT_DIR").unwrap()).join("scene.h");
-
-        let gpui_dir = find_gpui_crate_dir();
-
-        let mut config = Config {
-            include_guard: Some("SCENE_H".into()),
-            language: cbindgen::Language::C,
-            no_includes: true,
-            ..Default::default()
-        };
-        config.export.include.extend([
-            "Bounds".into(),
-            "Corners".into(),
-            "Edges".into(),
-            "Size".into(),
-            "Pixels".into(),
-            "Hsla".into(),
-            "ContentMask".into(),
-            "Uniforms".into(),
-            "AtlasTile".into(),
-            "GlobalInputIndex".into(),
-            "PathTileInputIndex".into(),
-            "PathTile".into(),
-            "PathCurve".into(),
-            "PathPaint".into(),
-            "ShadowInputIndex".into(),
-            "Shadow".into(),
-            "QuadInputIndex".into(),
-            "Underline".into(),
-            "UnderlineInputIndex".into(),
-            "Quad".into(),
-            "BorderStyle".into(),
-            "SpriteInputIndex".into(),
-            "MonochromeSprite".into(),
-            "PolychromeSprite".into(),
-            "SurfaceInputIndex".into(),
-            "SurfaceBounds".into(),
-            "TransformationMatrix".into(),
-        ]);
-        config.no_includes = true;
-        config.enumeration.prefix_with_name = true;
-
-        let mut builder = cbindgen::Builder::new();
-
-        let crate_dir = PathBuf::from(env::var("CARGO_MANIFEST_DIR").unwrap());
-
-        // Source files from gpui that define types used in shaders
-        let gpui_src_paths = [
-            gpui_dir.join("src/scene.rs"),
-            gpui_dir.join("src/geometry.rs"),
-            gpui_dir.join("src/color.rs"),
-            gpui_dir.join("src/window.rs"),
-            gpui_dir.join("src/platform.rs"),
-        ];
-
-        // Source files from this crate
-        let local_src_paths = [crate_dir.join("src/metal_renderer.rs")];
-
-        for src_path in gpui_src_paths.iter().chain(local_src_paths.iter()) {
-            println!("cargo:rerun-if-changed={}", src_path.display());
-            builder = builder.with_src(src_path);
-        }
-
-        builder
-            .with_config(config)
-            .generate()
-            .expect("Unable to generate bindings")
-            .write_to_file(&output_path);
-
-        output_path
-    }
-
-    /// Locate the gpui crate directory relative to this crate. Resolved at
-    /// build-script runtime against this crate's manifest dir, so no checkout
-    /// path is baked into a compiled artifact (which corgi rejects).
-    fn find_gpui_crate_dir() -> PathBuf {
-        PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").unwrap()).join("src/fast/release_gpui")
+    fn shader_bindings_header() -> PathBuf {
+        println!("cargo:rerun-if-changed=src/scene.h");
+        PathBuf::from(env::var("CARGO_MANIFEST_DIR").unwrap()).join("src/scene.h")
     }
 
     /// To enable runtime compilation, we need to "stitch" the shaders file with the generated header
