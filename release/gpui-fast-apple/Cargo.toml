@@ -116,6 +116,8 @@ features = [
     "ico",
     "jpeg",
     "png",
+    "pnm",
+    "tiff",
     "webp",
 ]
 default-features = false
